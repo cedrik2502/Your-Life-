@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Système Perso</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #09090f;
+  --card:   #13131e;
+  --border: #1c1c2e;
+  --accent: #00e5a0;
+  --blue:   #4f8fff;
+  --gold:   #f0c060;
+  --red:    #ff4d6d;
+  --purple: #a78bfa;
+  --text:   #e8e8f0;
+  --muted:  #52527a;
+  --subtle: #1a1a28;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,229,160,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,.022) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;z-index:0
+}
+
+/* ── SHELL ── */
+.shell{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh}
+
+/* ── TOP BAR ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.75rem 1.8rem;border-bottom:1px solid var(--border);
+  background:rgba(9,9,15,.9);backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:50;flex-shrink:0
+}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:4px;
+  background:linear-gradient(135deg,var(--accent),var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.topbar-right{text-align:right}
+.top-date{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent)}
+.top-day{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* ── PAGES ── */
+.pages{flex:1;overflow:hidden;position:relative}
+.page{
+  position:absolute;inset:0;overflow-y:auto;
+  padding:2rem 2rem 7rem;
+  opacity:0;pointer-events:none;transform:translateY(18px);
+  transition:opacity .3s ease,transform .3s ease
+}
+.page.active{opacity:1;pointer-events:all;transform:translateY(0)}
+
+/* ── NAV BAR ── */
+.navbar{
+  position:fixed;bottom:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.85rem 1rem 1.2rem;
+  background:rgba(9,9,15,.95);backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);z-index:50
+}
+.nav-btn{
+  display:flex;flex-direction:column;align-items:center;gap:.25rem;
+  padding:.55rem 1.6rem;border-radius:10px;border:1px solid transparent;
+  background:transparent;color:var(--muted);cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:.7rem;letter-spacing:.5px;
+  text-transform:uppercase;transition:all .18s
+}
+.nav-btn .nav-icon{font-size:1.2rem}
+.nav-btn:hover{color:var(--text);background:var(--subtle)}
+.nav-btn.active{color:var(--accent);border-color:rgba(0,229,160,.25);background:rgba(0,229,160,.06)}
+
+/* ── SHARED ── */
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:1.4rem 1.6rem;position:relative;overflow:hidden;
+  transition:border-color .2s
+}
+.card:hover{border-color:rgba(0,229,160,.18)}
+.aline{position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .2s}
+.card:hover .aline{opacity:1}
+.ag{background:linear-gradient(90deg,var(--accent),var(--blue))}
+.ao{background:linear-gradient(90deg,var(--gold),#ff9f43)}
+.ap{background:linear-gradient(90deg,var(--purple),var(--blue))}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2.5px;color:var(--muted);margin-bottom:1.1rem;display:flex;align-items:center;gap:.45rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin-bottom:1.1rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.1rem;margin-bottom:1.1rem}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* ─────────────────────────────────────────────
+   PAGE 1 — VISION
+───────────────────────────────────────────── */
+.vision-hero{
+  text-align:center;padding:2.5rem 1rem 2rem;margin-bottom:2rem;
+  background:linear-gradient(135deg,rgba(0,229,160,.06),rgba(79,143,255,.06));
+  border:1px solid rgba(0,229,160,.15);border-radius:18px
+}
+.vision-headline{
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,4.5rem);
+  letter-spacing:4px;line-height:1.05;margin-bottom:.8rem;
+  background:linear-gradient(135deg,var(--accent),var(--blue),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text
+}
+.vision-sub{font-size:.9rem;color:var(--muted);font-style:italic;max-width:500px;margin:0 auto}
+.vision-sub b{color:var(--accent);font-style:normal}
+
+.goals-section-title{
+  font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:3px;
+  color:var(--muted);margin-bottom:1rem;padding-left:.2rem
+}
+
+.goal-card{
+  padding:1.2rem 1.3rem;background:var(--card);border-radius:12px;
+  border:1px solid var(--border);border-left:4px solid var(--muted);
+  margin-bottom:.8rem;transition:all .2s
+}
+.goal-card:hover{border-color:rgba(0,229,160,.2);border-left-color:var(--accent)}
+.goal-card.long{border-left-color:var(--gold)}
+.goal-card.long:hover{border-left-color:var(--gold)}
+.goal-card.ct{border-left-color:var(--blue)}
+.goal-card.ct:hover{border-left-color:var(--blue)}
+.gc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.gc-name{font-size:.95rem;font-weight:600}
+.gc-badge{
+  font-size:.65rem;padding:3px 10px;border-radius:20px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.5px
+}
+.badge-long{background:rgba(240,192,96,.15);color:var(--gold)}
+.badge-ct{background:rgba(79,143,255,.15);color:var(--blue)}
+.gc-sub{font-size:.76rem;color:var(--muted);margin-bottom:.65rem}
+.gc-track{height:5px;background:var(--subtle);border-radius:10px;overflow:hidden;margin-bottom:.4rem}
+.gc-fill{height:100%;border-radius:10px;transition:width .4s ease}
+.fill-gold{background:linear-gradient(90deg,var(--gold),#ff9f43)}
+.fill-blue{background:linear-gradient(90deg,var(--blue),var(--purple))}
+.gc-footer{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+.gc-footer span:last-child{font-family:'JetBrains Mono',monospace;color:var(--accent)}
+
+.mantra-box{
+  margin-top:1.5rem;padding:1.2rem 1.5rem;
+  background:rgba(240,192,96,.05);border:1px solid rgba(240,192,96,.2);border-radius:12px;
+  font-size:.88rem;color:var(--muted);font-style:italic;text-align:center;line-height:1.7
+}
+.mantra-box b{color:var(--gold);font-style:normal;font-size:1rem}
+
+/* ─────────────────────────────────────────────
+   PAGE 2 — SEMAINE
+───────────────────────────────────────────── */
+.week-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.week-nav{display:flex;gap:.5rem}
+.week-nav-btn{
+  background:var(--subtle);border:1px solid var(--border);border-radius:8px;
+  color:var(--muted);font-size:.8rem;padding:.4rem .9rem;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all .18s
+}
+.week-nav-btn:hover{color:var(--accent);border-color:rgba(0,229,160,.3)}
+.week-range{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent)}
+
+.week-cols{display:grid;grid-template-columns:repeat(7,1fr);gap:.7rem}
+@media(max-width:700px){.week-cols{grid-template-columns:repeat(2,1fr)}}
+
+.day-col{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;min-height:320px;display:flex;flex-direction:column}
+.day-col.today-col{border-color:rgba(79,143,255,.4)}
+.day-col.weekend-col{opacity:.7}
+.day-col-hdr{
+  padding:.55rem .7rem;font-size:.68rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:1px;color:var(--muted);background:rgba(255,255,255,.025);
+  border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:2px
+}
+.day-col.today-col .day-col-hdr{color:var(--blue)}
+.day-col-date{font-size:.6rem;color:var(--muted);font-weight:400;font-family:'JetBrains Mono',monospace}
+
+.day-tasks{padding:.5rem;flex:1;display:flex;flex-direction:column;gap:.3rem}
+.day-task{
+  font-size:.73rem;padding:.32rem .55rem;background:rgba(255,255,255,.035);
+  border-radius:6px;border-left:2px solid var(--muted);color:var(--muted);
+  cursor:pointer;transition:all .14s;line-height:1.35;display:flex;align-items:flex-start;gap:.4rem
+}
+.day-task:hover{color:var(--text);border-left-color:var(--accent)}
+.day-task.done-t{border-left-color:var(--accent);color:rgba(0,229,160,.5);text-decoration:line-through}
+.task-time{font-size:.63rem;color:var(--muted);font-family:'JetBrains Mono',monospace;flex-shrink:0;margin-top:1px}
+.task-del{margin-left:auto;opacity:0;font-size:.75rem;color:var(--red);transition:opacity .14s;cursor:pointer;flex-shrink:0}
+.day-task:hover .task-del{opacity:1}
+
+.add-task-form{padding:.4rem .5rem;display:flex;flex-direction:column;gap:.35rem}
+.add-task-btn{
+  width:100%;background:transparent;border:none;color:var(--muted);
+  font-size:.7rem;font-family:'DM Sans',sans-serif;padding:.25rem .5rem;
+  cursor:pointer;text-align:left;border-radius:5px;transition:color .14s
+}
+.add-task-btn:hover{color:var(--accent)}
+.task-input-row{display:flex;gap:.4rem}
+.task-inp{
+  flex:1;background:var(--subtle);border:1px solid var(--accent);border-radius:6px;
+  color:var(--text);font-size:.72rem;font-family:'DM Sans',sans-serif;
+  padding:.35rem .55rem;outline:none
+}
+.task-time-inp{
+  width:64px;background:var(--subtle);border:1px solid var(--border);border-radius:6px;
+  color:var(--text);font-size:.72rem;font-family:'JetBrains Mono',monospace;
+  padding:.35rem .45rem;outline:none;text-align:center
+}
+.task-time-inp:focus{border-color:var(--accent)}
+
+/* ─────────────────────────────────────────────
+   PAGE 3 — HABITUDES
+───────────────────────────────────────────── */
+.habits-layout{display:grid;grid-template-columns:1.2fr 1fr;gap:1.2rem}
+@media(max-width:700px){.habits-layout{grid-template-columns:1fr}}
+
+.habit-item{
+  display:flex;align-items:flex-start;gap:.7rem;
+  padding:.7rem .95rem;background:var(--subtle);border-radius:9px;
+  border:1px solid transparent;cursor:pointer;transition:all .16s;user-select:none;
+  margin-bottom:.45rem
+}
+.habit-item:hover{border-color:var(--border)}
+.habit-item.done{background:rgba(0,229,160,.06);border-color:rgba(0,229,160,.22)}
+.habit-check{
+  width:19px;height:19px;flex-shrink:0;margin-top:2px;
+  border:2px solid var(--muted);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.68rem;transition:all .16s
+}
+.habit-item.done .habit-check{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700}
+.habit-body{flex:1}
+.habit-label{font-size:.86rem;font-weight:500;line-height:1.3}
+.habit-item.done .habit-label{color:var(--accent)}
+.habit-sub{font-size:.71rem;color:var(--muted);margin-top:2px;font-style:italic}
+.habit-item.done .habit-sub{color:rgba(0,229,160,.4)}
+
+.progress-wrap{margin-top:1rem}
+.progress-top{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin-bottom:.4rem}
+.progress-top span:last-child{font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:600}
+.progress-track{height:5px;background:var(--subtle);border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--blue));border-radius:10px;transition:width .4s ease}
+
+.reset-btn{
+  margin-top:.85rem;width:100%;padding:.55rem;
+  background:transparent;border:1px solid var(--border);border-radius:8px;
+  color:var(--muted);font-size:.76rem;cursor:pointer;
+  font-family:'DM Sans',sans-serif;letter-spacing:.5px;transition:all .2s
+}
+.reset-btn:hover{border-color:var(--red);color:var(--red)}
+
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem;margin-bottom:.9rem}
+.ws-col{text-align:center}
+.ws-lbl{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.32rem}
+.ws-dot{
+  width:100%;aspect-ratio:1;border-radius:6px;
+  background:var(--subtle);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.58rem;color:transparent;transition:all .15s
+}
+.ws-dot.active{background:rgba(0,229,160,.12);border-color:var(--accent);color:var(--accent)}
+.ws-dot.today{border-color:var(--blue);box-shadow:0 0 0 2px rgba(79,143,255,.18)}
+
+.streak-row{
+  display:flex;align-items:center;gap:.55rem;padding:.65rem .9rem;
+  background:rgba(240,192,96,.06);border:1px solid rgba(240,192,96,.18);border-radius:8px
+}
+.streak-num{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--gold);margin-left:auto}
+
+/* ─────────────────────────────────────────────
+   PAGE 4 — NOTES
+───────────────────────────────────────────── */
+.notes-layout{display:grid;grid-template-columns:220px 1fr;gap:1.2rem;height:calc(100vh - 200px)}
+@media(max-width:700px){.notes-layout{grid-template-columns:1fr;height:auto}}
+
+.notes-sidebar{display:flex;flex-direction:column;gap:.4rem}
+.note-day-btn{
+  padding:.65rem .9rem;background:var(--subtle);border:1px solid var(--border);
+  border-radius:9px;cursor:pointer;transition:all .16s;text-align:left;
+  font-family:'DM Sans',sans-serif;color:var(--muted)
+}
+.note-day-btn:hover{border-color:rgba(0,229,160,.25);color:var(--text)}
+.note-day-btn.selected{background:rgba(0,229,160,.08);border-color:rgba(0,229,160,.35);color:var(--accent)}
+.note-day-label{font-size:.8rem;font-weight:600}
+.note-day-date{font-size:.67rem;font-family:'JetBrains Mono',monospace;margin-top:2px}
+.note-day-preview{font-size:.68rem;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+
+.notes-main{display:flex;flex-direction:column;gap:.8rem}
+.note-header{display:flex;align-items:center;justify-content:space-between}
+.note-title{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:2px;color:var(--text)}
+.note-date-full{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted)}
+
+.note-section{margin-bottom:.6rem}
+.note-section-label{
+  font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--muted);margin-bottom:.4rem;font-weight:600
+}
+.note-ta{
+  width:100%;background:var(--subtle);border:1px solid var(--border);
+  border-radius:9px;color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:.86rem;padding:.9rem 1rem;resize:none;outline:none;
+  line-height:1.7;transition:border-color .2s
+}
+.note-ta:focus{border-color:rgba(0,229,160,.28)}
+.note-ta::placeholder{color:var(--muted)}
+.note-ta.tall{min-height:200px}
+.note-ta.medium{min-height:130px}
+.note-ta.short{min-height:90px}
+
+.autosave{font-size:.69rem;color:var(--muted);text-align:right;margin-top:.3rem}
+
+/* SAVE PILL */
+.save-pill{
+  position:fixed;bottom:5.5rem;right:1.5rem;
+  background:var(--card);border:1px solid var(--accent);border-radius:20px;
+  padding:.4rem .9rem;font-size:.73rem;color:var(--accent);
+  font-family:'JetBrains Mono',monospace;
+  opacity:0;transform:translateY(8px);transition:all .3s;z-index:100
+}
+.save-pill.show{opacity:1;transform:translateY(0)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">SYSTÈME PERSO</div>
+    <div class="topbar-right">
+      <div class="top-date" id="topDate"></div>
+      <div class="top-day"  id="topDay"></div>
+    </div>
+  </div>
+
+  <!-- PAGES -->
+  <div class="pages">
+
+    <!-- ══ PAGE 1 : VISION ══ -->
+    <div class="page active" id="page-vision">
+      <div class="vision-hero">
+        <div class="vision-headline">TU CONSTRUIS<br>TON AVENIR.</div>
+        <div class="vision-sub">18 ans. 50k+. Foresterie le jour, système de vie le soir.<br>
+        <b>Chaque journée compte.</b></div>
+      </div>
+
+      <div class="goals-section-title">🏆 Objectifs long terme</div>
+
+      <div class="goal-card long">
+        <div class="gc-header">
+          <span class="gc-name">1 000 000 $ avant 30 ans</span>
+          <span class="gc-badge badge-long">Long terme</span>
+        </div>
+        <div class="gc-sub">Discipline composée · Investissement + Trading + Business · ~12 ans</div>
+        <div class="gc-track"><div class="gc-fill fill-gold" style="width:5%"></div></div>
+        <div class="gc-footer"><span>Base : 50k$ · Continue à empiler</span><span>5%</span></div>
+      </div>
+
+      <div class="goal-card long">
+        <div class="gc-header">
+          <span class="gc-name">Edge trading prouvé statistiquement</span>
+          <span class="gc-badge badge-long">Long terme</span>
+        </div>
+        <div class="gc-sub">Winrate + R:R documentés · Minimum 200 trades journalisés · 2–3 ans</div>
+        <div class="gc-track"><div class="gc-fill fill-gold" style="width:8%"></div></div>
+        <div class="gc-footer"><span>Phase : Apprentissage pur · &lt; 6 mois de trading actif</span><span>8%</span></div>
+      </div>
+
+      <div class="goal-card long">
+        <div class="gc-header">
+          <span class="gc-name">Indépendance financière complète</span>
+          <span class="gc-badge badge-long">Long terme</span>
+        </div>
+        <div class="gc-sub">Revenus passifs &gt; dépenses · Sortir définitivement du 9-5 · ~25–28 ans</div>
+        <div class="gc-track"><div class="gc-fill fill-gold" style="width:5%"></div></div>
+        <div class="gc-footer"><span>Construire les piliers maintenant</span><span>5%</span></div>
+      </div>
+
+      <div class="goals-section-title" style="margin-top:1.8rem">🎯 Objectifs court terme</div>
+
+      <div class="goal-card ct">
+        <div class="gc-header">
+          <span class="gc-name">100k$ patrimoine net</span>
+          <span class="gc-badge badge-ct">Court terme</span>
+        </div>
+        <div class="gc-sub">20 ans · CELI maxé · ETF + compte trading séparé</div>
+        <div class="gc-track"><div class="gc-fill fill-blue" style="width:50%"></div></div>
+        <div class="gc-footer"><span>50k$ atteint → prochaine étape : 100k$</span><span>50%</span></div>
+      </div>
+
+      <div class="goal-card ct">
+        <div class="gc-header">
+          <span class="gc-name">30 trades journalisés (edge building)</span>
+          <span class="gc-badge badge-ct">Court terme</span>
+        </div>
+        <div class="gc-sub">90 jours · Journal structuré · Statistiques personnelles</div>
+        <div class="gc-track"><div class="gc-fill fill-blue" id="tradesBar" style="width:0%"></div></div>
+        <div class="gc-footer"><span id="tradesLabel">0 / 30 trades</span><span id="tradesPct">0%</span></div>
+      </div>
+
+      <div class="goal-card ct">
+        <div class="gc-header">
+          <span class="gc-name">Compétition Hyrox</span>
+          <span class="gc-badge badge-ct">Court terme</span>
+        </div>
+        <div class="gc-sub">6–12 mois · CrossFit + endurance · Performance mesurable</div>
+        <div class="gc-track"><div class="gc-fill fill-blue" style="width:20%"></div></div>
+        <div class="gc-footer"><span>Entraînement en cours · Viser une date de compétition</span><span>20%</span></div>
+      </div>
+
+      <div class="goal-card ct">
+        <div class="gc-header">
+          <span class="gc-name">🇬🇧 Anglais — Lire une analyse de marché par jour</span>
+          <span class="gc-badge badge-ct">Court terme</span>
+        </div>
+        <div class="gc-sub">30 jours · 1 article / analyse en anglais par jour · Vocabulaire trading actif</div>
+        <div class="gc-track"><div class="gc-fill fill-blue" style="width:0%"></div></div>
+        <div class="gc-footer"><span>Démarrer aujourd'hui · Investopedia, Bloomberg, Reuters</span><span>0%</span></div>
+      </div>
+
+      <div class="goal-card long">
+        <div class="gc-header">
+          <span class="gc-name">🇬🇧 Anglais — Confort total en trading</span>
+          <span class="gc-badge badge-long">Long terme</span>
+        </div>
+        <div class="gc-sub">12–18 mois · Comprendre, lire et écrire sans friction · Accéder aux meilleures ressources mondiales</div>
+        <div class="gc-track"><div class="gc-fill fill-gold" style="width:25%"></div></div>
+        <div class="gc-footer"><span>Base solide déjà là — passer à l'output actif</span><span>25%</span></div>
+      </div>
+
+      <div class="mantra-box">
+        <b>"Construis des systèmes, pas juste des objectifs."</b><br>
+        Un objectif c'est "je veux 1M$". Un système c'est ce que tu fais chaque jour sans y penser.<br>
+        <b>Les systèmes gagnent toujours.</b>
+      </div>
+    </div>
+
+    <!-- ══ PAGE 2 : SEMAINE ══ -->
+    <div class="page" id="page-semaine">
+      <div class="week-header-row">
+        <div>
+          <div class="card-title" style="margin-bottom:.2rem">📅 Planning de la semaine</div>
+          <div class="week-range" id="weekRange"></div>
+        </div>
+        <div class="week-nav">
+          <button class="week-nav-btn" onclick="shiftWeek(-1)">← Préc.</button>
+          <button class="week-nav-btn" onclick="shiftWeek(0)">Aujourd'hui</button>
+          <button class="week-nav-btn" onclick="shiftWeek(1)">Suiv. →</button>
+        </div>
+      </div>
+      <div class="week-cols" id="weekCols"></div>
+    </div>
+
+    <!-- ══ PAGE 3 : HABITUDES ══ -->
+    <div class="page" id="page-habits">
+      <div class="habits-layout">
+        <div>
+          <div class="card-title">✅ Habitudes du jour</div>
+          <div id="habitList"></div>
+          <div class="progress-wrap">
+            <div class="progress-top"><span>Journée</span><span id="habitScore">0 / 0</span></div>
+            <div class="progress-track"><div class="progress-fill" id="habitBar" style="width:0%"></div></div>
+          </div>
+          <button class="reset-btn" onclick="resetDay()">↺ Nouvelle journée</button>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:1.1rem">
+            <div class="aline ag"></div>
+            <div class="card-title">🔥 Tracker semaine</div>
+            <div class="week-strip" id="weekStrip"></div>
+            <div class="streak-row">
+              <span style="font-size:1.1rem">🔥</span>
+              <span style="font-size:.79rem;color:var(--muted)">Streak actuel</span>
+              <span class="streak-num" id="streakCount">0j</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="aline ap"></div>
+            <div class="card-title">📊 Stats trading</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.9rem">
+              <div style="background:var(--subtle);border-radius:8px;padding:.8rem;text-align:center">
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--accent)" id="statWR">—</div>
+                <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Winrate</div>
+              </div>
+              <div style="background:var(--subtle);border-radius:8px;padding:.8rem;text-align:center">
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--blue)" id="statRR">—</div>
+                <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px">R:R moyen</div>
+              </div>
+              <div style="background:var(--subtle);border-radius:8px;padding:.8rem;text-align:center">
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--gold)" id="statTrades">0</div>
+                <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Trades journalisés</div>
+              </div>
+              <div style="background:var(--subtle);border-radius:8px;padding:.8rem;text-align:center">
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--red)" id="statDD">—</div>
+                <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px">Max Drawdown</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:.45rem">
+              <input id="inTrades" type="number" min="0" placeholder="Trades" style="flex:1;background:var(--subtle);border:1px solid var(--border);border-radius:6px;padding:.45rem .6rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.8rem;outline:none">
+              <input id="inWR" type="text" placeholder="WR %" style="flex:1;background:var(--subtle);border:1px solid var(--border);border-radius:6px;padding:.45rem .6rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.8rem;outline:none">
+              <input id="inRR" type="text" placeholder="R:R" style="flex:1;background:var(--subtle);border:1px solid var(--border);border-radius:6px;padding:.45rem .6rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.8rem;outline:none">
+              <input id="inDD" type="text" placeholder="DD %" style="flex:1;background:var(--subtle);border:1px solid var(--border);border-radius:6px;padding:.45rem .6rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.8rem;outline:none">
+            </div>
+            <button class="reset-btn" onclick="saveStats()" style="margin-top:.5rem">Sauvegarder</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE 4 : NOTES ══ -->
+    <div class="page" id="page-notes">
+      <div class="card-title">🧠 Notes & Mindset</div>
+      <div class="notes-layout">
+        <div class="notes-sidebar" id="notesSidebar"></div>
+        <div class="notes-main" id="notesMain"></div>
+      </div>
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- NAV BAR -->
+  <nav class="navbar">
+    <button class="nav-btn active" onclick="goPage('vision',this)">
+      <span class="nav-icon">🏆</span>Vision
+    </button>
+    <button class="nav-btn" onclick="goPage('semaine',this)">
+      <span class="nav-icon">📅</span>Semaine
+    </button>
+    <button class="nav-btn" onclick="goPage('habits',this)">
+      <span class="nav-icon">✅</span>Habitudes
+    </button>
+    <button class="nav-btn" onclick="goPage('notes',this)">
+      <span class="nav-icon">🧠</span>Notes
+    </button>
+  </nav>
+</div>
+
+<div class="save-pill" id="savePill">✓ Sauvegardé</div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────────────────────────
+function getS(){
+  try{return{habits:{},planning:{},notes:{},stats:{trades:'',wr:'',rr:'',dd:''},...JSON.parse(localStorage.getItem('sp_v4')||'{}')}}
+  catch{return{habits:{},planning:{},notes:{},stats:{trades:'',wr:'',rr:'',dd:''}}}
+}
+function setS(s){localStorage.setItem('sp_v4',JSON.stringify(s));flash()}
+function flash(){
+  const p=document.getElementById('savePill');
+  p.classList.add('show');setTimeout(()=>p.classList.remove('show'),1800)
+}
+function todayKey(){return new Date().toISOString().slice(0,10)}
+
+const DAYS_FR=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+const DAYS_SHORT=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam']
+const MONTHS_FR=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.']
+
+// ── DATE ─────────────────────────────────────────────────────────────────────
+function initDate(){
+  const n=new Date()
+  document.getElementById('topDate').textContent=
+    n.getDate()+' '+MONTHS_FR[n.getMonth()]+' '+n.getFullYear()
+  document.getElementById('topDay').textContent=DAYS_FR[n.getDay()].toUpperCase()
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────────────────
+function goPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'))
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'))
+  document.getElementById('page-'+id).classList.add('active')
+  btn.classList.add('active')
+  if(id==='semaine') renderWeekPlanning()
+  if(id==='habits')  {renderHabits();renderWeekStrip()}
+  if(id==='notes')   renderNotes()
+}
+
+// ── HABITUDES ────────────────────────────────────────────────────────────────
+const HABITS=[
+  {id:'h1',label:'Journaliser 1 trade ou observation de marché',sub:'Écrit, structuré — setup + émotion + résultat'},
+  {id:'h2',label:'Bloc d\'apprentissage intentionnel (20 min+)',sub:'Podcast, lecture ou vidéo — avec 1 takeaway noté'},
+  {id:'h8',label:'🇬🇧 Anglais — 1 article ou analyse de marché lu',sub:'Investopedia, Bloomberg, Reuters — noter 3 mots de vocabulaire trading'},
+  {id:'h3',label:'Entraînement complété selon le plan',sub:'CrossFit, Hyrox ou cardio — pas de demi-mesure'},
+  {id:'h4',label:'Respecter 1 bloc non négociable du jour',sub:'Identifié la veille — ce que tu DOIS faire peu importe l\'horaire'},
+  {id:'h5',label:'Temps de qualité en couple (30 min, présent)',sub:'Sans téléphone ni trading dans la tête'},
+  {id:'h6',label:'Couché à heure fixe — sommeil respecté',sub:'La performance du lendemain se prépare la veille'},
+  {id:'h7',label:'Revue de fin de journée (2–3 min)',sub:'Ce qui a bien été / ce que tu ferais différemment'},
+]
+
+function renderHabits(){
+  const s=getS();const today=todayKey();const done=s.habits[today]||{}
+  const list=document.getElementById('habitList');list.innerHTML=''
+  HABITS.forEach(h=>{
+    const isDone=!!done[h.id]
+    const div=document.createElement('div')
+    div.className='habit-item'+(isDone?' done':'')
+    div.innerHTML=`<div class="habit-check">${isDone?'✓':''}</div>
+      <div class="habit-body">
+        <div class="habit-label">${h.label}</div>
+        <div class="habit-sub">${h.sub}</div>
+      </div>`
+    div.onclick=()=>{
+      const st=getS();if(!st.habits[today])st.habits[today]={}
+      st.habits[today][h.id]=!st.habits[today][h.id]
+      setS(st);renderHabits();renderWeekStrip()
+    }
+    list.appendChild(div)
+  })
+  const cnt=Object.values(done).filter(Boolean).length
+  document.getElementById('habitScore').textContent=cnt+' / '+HABITS.length
+  document.getElementById('habitBar').style.width=Math.round(cnt/HABITS.length*100)+'%'
+}
+
+function resetDay(){
+  const s=getS();s.habits[todayKey()]={}
+  setS(s);renderHabits();renderWeekStrip()
+}
+
+function renderWeekStrip(){
+  const s=getS();const now=new Date();const dow=(now.getDay()+6)%7
+  const strip=document.getElementById('weekStrip');strip.innerHTML=''
+  for(let i=0;i<7;i++){
+    const d=new Date(now);d.setDate(now.getDate()-dow+i)
+    const key=d.toISOString().slice(0,10)
+    const h=s.habits[key]||{}
+    const cnt=Object.values(h).filter(Boolean).length
+    const isActive=cnt>=Math.ceil(HABITS.length/2)
+    const isToday=(i===dow)
+    const col=document.createElement('div');col.className='ws-col'
+    col.innerHTML=`<div class="ws-lbl">${DAYS_SHORT[(i+1)%7]}</div>
+      <div class="ws-dot ${isActive?'active':''} ${isToday?'today':''}">${isActive?'✓':''}</div>`
+    strip.appendChild(col)
+  }
+  let streak=0
+  for(let i=0;i<90;i++){
+    const d=new Date(now);d.setDate(now.getDate()-i)
+    const key=d.toISOString().slice(0,10)
+    const h=s.habits[key]||{}
+    const cnt=Object.values(h).filter(Boolean).length
+    if(cnt>=Math.ceil(HABITS.length/2))streak++
+    else if(i>0)break
+  }
+  document.getElementById('streakCount').textContent=streak+'j'
+}
+
+// ── STATS ────────────────────────────────────────────────────────────────────
+function loadStats(){
+  const s=getS().stats
+  if(s.trades){document.getElementById('statTrades').textContent=s.trades;document.getElementById('inTrades').value=s.trades}
+  if(s.wr){document.getElementById('statWR').textContent=s.wr+'%';document.getElementById('inWR').value=s.wr}
+  if(s.rr){document.getElementById('statRR').textContent=s.rr+':1';document.getElementById('inRR').value=s.rr}
+  if(s.dd){document.getElementById('statDD').textContent=s.dd+'%';document.getElementById('inDD').value=s.dd}
+  updateTradesGoal(parseInt(s.trades)||0)
+}
+function saveStats(){
+  const st=getS()
+  const t=document.getElementById('inTrades').value
+  const w=document.getElementById('inWR').value
+  const r=document.getElementById('inRR').value
+  const dd=document.getElementById('inDD').value
+  st.stats={trades:t,wr:w,rr:r,dd:dd};setS(st)
+  if(t){document.getElementById('statTrades').textContent=t;updateTradesGoal(parseInt(t)||0)}
+  if(w)document.getElementById('statWR').textContent=w+'%'
+  if(r)document.getElementById('statRR').textContent=r+':1'
+  if(dd)document.getElementById('statDD').textContent=dd+'%'
+}
+function updateTradesGoal(count){
+  const pct=Math.min(Math.round(count/30*100),100)
+  const bar=document.getElementById('tradesBar')
+  const lbl=document.getElementById('tradesLabel')
+  const p=document.getElementById('tradesPct')
+  if(bar){bar.style.width=pct+'%'}
+  if(lbl)lbl.textContent=count+' / 30 trades'
+  if(p)p.textContent=pct+'%'
+}
+
+// ── PLANNING SEMAINE ─────────────────────────────────────────────────────────
+let weekOffset=0
+
+function getWeekMonday(offset){
+  const now=new Date()
+  const dow=(now.getDay()+6)%7
+  const monday=new Date(now)
+  monday.setDate(now.getDate()-dow+(offset*7))
+  monday.setHours(0,0,0,0)
+  return monday
+}
+
+function shiftWeek(dir){
+  if(dir===0)weekOffset=0
+  else weekOffset+=dir
+  renderWeekPlanning()
+}
+
+function renderWeekPlanning(){
+  const monday=getWeekMonday(weekOffset)
+  const now=new Date();now.setHours(0,0,0,0)
+  const s=getS()
+
+  // Range label
+  const sunday=new Date(monday);sunday.setDate(monday.getDate()+6)
+  document.getElementById('weekRange').textContent=
+    monday.getDate()+' '+MONTHS_FR[monday.getMonth()]+' – '+
+    sunday.getDate()+' '+MONTHS_FR[sunday.getMonth()]+' '+sunday.getFullYear()
+
+  const cols=document.getElementById('weekCols');cols.innerHTML=''
+
+  for(let i=0;i<7;i++){
+    const d=new Date(monday);d.setDate(monday.getDate()+i)
+    const key='plan_'+d.toISOString().slice(0,10)
+    const tasks=s.planning[key]||[]
+    const isToday=d.getTime()===now.getTime()
+    const isWeekend=(i>=5)
+
+    const col=document.createElement('div')
+    col.className='day-col'+(isToday?' today-col':'')+(isWeekend?' weekend-col':'')
+
+    const hdr=document.createElement('div')
+    hdr.className='day-col-hdr'
+    hdr.innerHTML=`<span>${DAYS_FR[i===6?0:i+1]}</span>
+      <span class="day-col-date">${d.getDate()} ${MONTHS_FR[d.getMonth()]}</span>`
+    col.appendChild(hdr)
+
+    const tc=document.createElement('div');tc.className='day-tasks'
+
+    tasks.forEach((task,ti)=>{
+      const t=document.createElement('div')
+      t.className='day-task'+(task.done?' done-t':'')
+      t.innerHTML=`${task.time?`<span class="task-time">${task.time}</span>`:''}
+        <span style="flex:1">${task.text}</span>
+        <span class="task-del" onclick="deleteTask(event,'${key}',${ti})">✕</span>`
+      t.onclick=(e)=>{
+        if(e.target.classList.contains('task-del'))return
+        const st=getS();if(!st.planning[key])st.planning[key]=[]
+        st.planning[key][ti].done=!st.planning[key][ti].done
+        setS(st);renderWeekPlanning()
+      }
+      tc.appendChild(t)
+    })
+
+    // Add form
+    const form=document.createElement('div');form.className='add-task-form'
+    const addBtn=document.createElement('button');addBtn.className='add-task-btn';addBtn.textContent='+ Ajouter'
+    addBtn.onclick=()=>{
+      addBtn.style.display='none'
+      const row=document.createElement('div');row.className='task-input-row'
+      const timeInp=document.createElement('input');timeInp.className='task-time-inp';timeInp.placeholder='HH:MM';timeInp.type='text'
+      const textInp=document.createElement('input');textInp.className='task-inp';textInp.placeholder='Tâche...'
+      row.appendChild(timeInp);row.appendChild(textInp);form.appendChild(row);textInp.focus()
+      const save=()=>{
+        if(textInp.value.trim()){
+          const st=getS();if(!st.planning[key])st.planning[key]=[]
+          st.planning[key].push({text:textInp.value.trim(),time:timeInp.value.trim(),done:false})
+          setS(st)
+        }
+        renderWeekPlanning()
+      }
+      textInp.onkeydown=e=>{if(e.key==='Enter')save();if(e.key==='Escape')renderWeekPlanning()}
+      textInp.onblur=()=>setTimeout(save,120)
+    }
+    form.appendChild(addBtn);col.appendChild(tc);col.appendChild(form)
+    cols.appendChild(col)
+  }
+}
+
+function deleteTask(e,key,ti){
+  e.stopPropagation()
+  const s=getS();if(!s.planning[key])return
+  s.planning[key].splice(ti,1);setS(s);renderWeekPlanning()
+}
+
+// ── NOTES ────────────────────────────────────────────────────────────────────
+let selectedNoteDay=todayKey()
+
+function renderNotes(){
+  const s=getS()
+  const sidebar=document.getElementById('notesSidebar')
+  sidebar.innerHTML=''
+
+  // Generate last 7 days + today
+  const days=[]
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()-i)
+    days.push(d.toISOString().slice(0,10))
+  }
+
+  days.forEach(key=>{
+    const d=new Date(key+'T12:00:00')
+    const note=s.notes[key]||{}
+    const preview=(note.mindset||note.trading||'').slice(0,40)
+    const btn=document.createElement('div')
+    btn.className='note-day-btn'+(key===selectedNoteDay?' selected':'')
+    btn.innerHTML=`
+      <div class="note-day-label">${DAYS_FR[d.getDay()]}</div>
+      <div class="note-day-date">${d.getDate()} ${MONTHS_FR[d.getMonth()]}</div>
+      ${preview?`<div class="note-day-preview">${preview}...</div>`:''}
+    `
+    btn.onclick=()=>{selectedNoteDay=key;renderNotes()}
+    sidebar.appendChild(btn)
+  })
+
+  renderNoteMain(s)
+}
+
+function renderNoteMain(s){
+  const main=document.getElementById('notesMain')
+  main.innerHTML=''
+  const d=new Date(selectedNoteDay+'T12:00:00')
+  const note=s.notes[selectedNoteDay]||{}
+
+  const header=document.createElement('div');header.className='note-header'
+  header.innerHTML=`
+    <div class="note-title">${DAYS_FR[d.getDay()].toUpperCase()} ${d.getDate()} ${MONTHS_FR[d.getMonth()].toUpperCase()}</div>
+    <div class="note-date-full">${selectedNoteDay}</div>
+  `
+  main.appendChild(header)
+
+  const sections=[
+    {key:'mindset',label:'🧠 Mindset & Émotions du jour',ph:'Comment tu te sens? Qu\'est-ce qui te freine? Quel est ton focus aujourd\'hui?',h:'medium'},
+    {key:'trading',label:'📈 Observations de marché & Trading',ph:'Setup(s) analysé(s), trades du jour, ce que le marché t\'a appris...', h:'tall'},
+    {key:'learning',label:'📚 Apprentissage du jour',ph:'Ce que tu as écouté / lu / regardé. Le takeaway principal en 2-3 phrases.',h:'medium'},
+    {key:'english',label:'🇬🇧 Anglais du jour',ph:'Article lu, mots nouveaux appris, phrase ou concept retenu en anglais...',h:'short'},
+    {key:'wins',label:'✅ Victoires & Ce qui a bien été',ph:'Petites ou grandes — elles comptent toutes.',h:'short'},
+    {key:'improve',label:'🔧 Ce que je ferais différemment demain',ph:'Honnête, concis, actionnable.',h:'short'},
+  ]
+
+  sections.forEach(sec=>{
+    const wrap=document.createElement('div');wrap.className='note-section'
+    const lbl=document.createElement('div');lbl.className='note-section-label';lbl.textContent=sec.label
+    const ta=document.createElement('textarea')
+    ta.className=`note-ta ${sec.h}`;ta.placeholder=sec.ph
+    ta.value=note[sec.key]||''
+    ta.addEventListener('input',()=>{
+      const st=getS()
+      if(!st.notes[selectedNoteDay])st.notes[selectedNoteDay]={}
+      st.notes[selectedNoteDay][sec.key]=ta.value
+      setS(st)
+      // update sidebar preview
+      const preview=document.querySelector('.note-day-btn.selected .note-day-preview')
+      const val=(st.notes[selectedNoteDay].mindset||st.notes[selectedNoteDay].trading||'').slice(0,40)
+      if(preview&&val)preview.textContent=val+'...'
+    })
+    wrap.appendChild(lbl);wrap.appendChild(ta)
+    main.appendChild(wrap)
+  })
+
+  const as=document.createElement('div');as.className='autosave';as.textContent='✓ Sauvegarde automatique'
+  main.appendChild(as)
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+initDate()
+renderHabits()
+renderWeekStrip()
+loadStats()
+</script>
+</body>
+</html>
